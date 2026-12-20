@@ -1,5 +1,5 @@
 """Read-only local Linux health assessment. No elevated privileges required."""
-import argparse, json, shutil
+import argparse, json, shutil, math
 from pathlib import Path
 
 def parse_meminfo(text):
@@ -24,6 +24,8 @@ def classify(percent, warning=80, critical=90):
 def snapshot(proc=Path("/proc"), filesystem=Path("/"),warning=80,critical=90):
     memory=parse_meminfo((proc/"meminfo").read_text())
     load=float((proc/"loadavg").read_text().split()[0])
+    if not math.isfinite(load) or load<0:
+        raise ValueError("invalid load average")
     disk=shutil.disk_usage(filesystem)
     disk_pct=round(100*disk.used/disk.total,2)
     metrics={"memory_percent":memory,"disk_percent":disk_pct,"load_1m":load}
