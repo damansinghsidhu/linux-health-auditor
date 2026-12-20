@@ -35,11 +35,12 @@ def snapshot(proc=Path("/proc"), filesystem=Path("/"),warning=80,critical=90):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--proc",type=Path,default=Path("/proc"),help="Alternate proc data directory for reproducible lab tests")
     p.add_argument("--filesystem",type=Path,default=Path("/"))
     p.add_argument("--warning",type=float,default=80)
     p.add_argument("--critical",type=float,default=90)
     a=p.parse_args()
-    try: report=snapshot(filesystem=a.filesystem,warning=a.warning,critical=a.critical)
+    try: report=snapshot(proc=a.proc,filesystem=a.filesystem,warning=a.warning,critical=a.critical)
     except (OSError,ValueError,ZeroDivisionError) as exc: p.error(str(exc))
     print(json.dumps(report,indent=2))
     return {"ok":0,"warning":1,"critical":3}[report["severity"]]

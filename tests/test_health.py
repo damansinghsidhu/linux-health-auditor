@@ -21,3 +21,15 @@ class HealthTest(unittest.TestCase):
             for value in ("nan","inf","-1"):
                 (proc/"loadavg").write_text(value+" 0 0")
                 with self.assertRaises(ValueError): snapshot(proc=proc)
+
+    def test_fixture_snapshot(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from health import snapshot
+        with TemporaryDirectory() as d:
+            proc=Path(d)
+            (proc/"meminfo").write_text("MemTotal: 1000 kB\nMemAvailable: 500 kB\n")
+            (proc/"loadavg").write_text("0.25 0.50 0.75")
+            result=snapshot(proc=proc,filesystem=proc)
+            self.assertEqual(result["metrics"]["memory_percent"],50.0)
+            self.assertEqual(result["metrics"]["load_1m"],0.25)
