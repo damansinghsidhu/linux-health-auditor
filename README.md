@@ -11,3 +11,5 @@ The tool reads `/proc/meminfo`, `/proc/loadavg` and filesystem usage, writes JSO
 {"metrics":{"memory_percent":42.5,"disk_percent":38.2,"load_1m":0.25},"status":{"memory_percent":"ok","disk_percent":"ok"},"severity":"ok"}
 ```
 Example values are synthetic. Thresholds are illustrative; validate them against actual service requirements. This is not comprehensive monitoring or a security compliance scan.
+
+See the [triage guide](docs/triage.md) for metric interpretation, exit codes and safe lab follow-up.
